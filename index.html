@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kings Tools</title>
+<meta name="claude:search" content="Внутренний сайт команды Kings Tools: сотрудники, отметка прихода на работу, выходные, рейтинг с баллами и смайликами, руководство.">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f3f4;--card:#fff;--ink:#1d2125;--mute:#646b73;--line:#d8dbdf;--tool:#ffc400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a1d;--card:#22262b;--ink:#eef0f2;--mute:#9ba3ac;--line:#393f46;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171a1d;--card:#22262b;--ink:#eef0f2;--mute:#9ba3ac;--line:#393f46;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{background:var(--tool);color:#1d2125;padding:16px}
+h1{margin:0;font:600 34px Oswald,Impact,sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+nav a{padding:8px 12px;border-radius:6px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card)}
+nav a.on{background:var(--ink);color:var(--bg)}
+main{max-width:720px;margin:auto;padding:12px}
+section{display:none}section.on{display:block}
+h2{font:600 22px Oswald,Impact,sans-serif;margin:16px 0 8px}
+form{display:grid;gap:8px;margin-bottom:12px}
+input,select,button{font:inherit;padding:11px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+button{background:var(--tool);color:#1d2125;border:0;font-weight:700;cursor:pointer}
+.row{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.row small{display:block;color:var(--mute)}
+.row button{width:auto;padding:5px 10px;background:none;border:1px solid var(--line);color:var(--mute)}
+#msg{padding:8px 12px;color:var(--mute);min-height:1.4em}
+.noadm .adm{display:none!important}
+</style>
+</head>
+<body class="noadm">
+<div id="login" style="max-width:420px;margin:auto;padding:16px" hidden><h2>Вход в Kings Tools</h2><form id="fLogin"><input name="email" type="email" placeholder="Email" required><input name="pass" type="password" placeholder="Пароль (от 6 символов)" minlength="6" required><button value="in">Войти</button><button value="up">Зарегистрироваться</button><button value="reset">Забыл пароль</button></form></div>
+<header><h1>Kings Tools</h1></header>
+<nav>
+<a href="#today">Сегодня</a><a href="#staff">Сотрудники</a><a href="#off">Выходные</a><a href="#rating">Рейтинг</a><a href="#bosses">Хозяева</a>
+</nav>
+<div id="msg" role="status">Загрузка…</div>
+<main id="app" hidden>
+
+<section id="today">
+<h2>📌 Заметка на сегодня</h2><div id="lNote"></div>
+<h2>Уборка магазина сегодня</h2>
+<form id="fClean"><select class="who" name="emp" required></select><select name="task" aria-label="Что делаю"><option value="vac">Пылесошу</option><option value="mop">Мою полы</option></select><button>Отметиться на уборку</button></form>
+<div id="lClean"></div>
+<h2>Праздничные и нерабочие дни</h2>
+<form id="fHol" class="adm"><input name="date" type="date" required aria-label="Дата праздника"><input name="title" placeholder="Название праздника" required><button>Добавить нерабочий день</button></form>
+<div id="lHol"></div>
+<h2>Я пришёл на работу</h2>
+<form id="fMark"><select class="who" name="emp" required></select><button>Отметиться</button></form>
+<h2>Кто сегодня</h2><div id="lToday"></div>
+</section>
+<section id="staff">
+<h2>Добавить свои данные</h2>
+<form id="fStaff"><input name="first" placeholder="Имя" required><input name="last" placeholder="Фамилия" required><input name="phone" type="tel" placeholder="Номер телефона" required><button>Сохранить</button></form><button id="out">Выйти</button>
+<div id="lStaff"></div>
+</section>
+<section id="off">
+<h2>Хочу выходной</h2>
+<form id="fOff"><select class="who" name="emp" required></select><input name="date" type="date" required aria-label="Дата выходного"><button>Записать выходной</button></form>
+<h2>Запланированные выходные</h2><div id="lOff"></div>
+</section>
+<section id="rating">
+<div class="adm"><h2>Оценить за сегодня (анонимно)</h2>
+<form id="fRate"><select class="who" name="emp" required></select>
+<select name="stars" aria-label="Оценка"><option value="5">★★★★★ Отлично</option><option value="4">★★★★ Хорошо</option><option value="3">★★★ Нормально</option><option value="2">★★ Слабо</option><option value="1">★ Плохо</option></select>
+<select name="emoji" aria-label="Смайлик"><option>🔥</option><option>👍</option><option>👑</option><option>💪</option><option>😊</option><option>😐</option><option>😕</option></select>
+<input name="points" type="number" min="0" max="100" value="10" aria-label="Баллы" required><button>Поставить оценку</button></form></div>
+<h2>Рейтинг команды</h2><div id="lRating"></div>
+</section>
+<section id="bosses">
+<h2>Хозяева компании</h2>
+<form id="fBoss" class="adm"><input name="first" placeholder="Имя" required><input name="last" placeholder="Фамилия" required><input name="phone" type="tel" placeholder="Номер телефона" required><button>Добавить хозяина</button></form>
+<div id="lBoss"></div>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const data={staff:{},marks:{},off:{},rates:{},bosses:{},holidays:{},clean:{}};
+let db=null,admin=false,me='';
+const today=()=>new Date().toLocaleDateString('sv');
+const nice=d=>d.split('-').reverse().join('.');
+const list=c=>Object.entries(data[c]).map(([id,v])=>({id,...v}));
+const full=id=>{const p=data.staff[id];return p?p.first+' '+p.last:'Удалён'};
+const say=t=>$('#msg').textContent=t;
+function row(box,title,sub,right,del){
+ const d=document.createElement('div');d.className='row';
+ const a=document.createElement('div');a.textContent=title;
+ const s=document.createElement('small');s.textContent=sub;a.append(s);d.append(a);
+ if(right){const r=document.createElement('b');r.textContent=right;d.append(r)}
+ if(del){const b=document.createElement('button');b.textContent='Удалить';
+  b.onclick=()=>{if(b.dataset.sure)remove(...del);else{b.dataset.sure=1;b.textContent='Точно?'}};d.append(b)}
+ $(box).append(d);
+}
+function empty(box,t){if(!$(box).children.length)row(box,t,'')}
+function render(){
+ ['#lNote','#lClean','#lHol','#lToday','#lStaff','#lOff','#lRating','#lBoss'].forEach(s=>$(s).textContent='');
+ const staff=list('staff').filter(p=>p.ok).sort((a,b)=>a.first.localeCompare(b.first)),t=today();
+ document.querySelectorAll('.who').forEach(sel=>{const v=sel.value;sel.replaceChildren(new Option('Выберите имя',''),...staff.filter(p=>admin||p.id===me||sel.form.id==='fRate').map(p=>new Option(full(p.id),p.id)));sel.value=data.staff[v]?v:''});
+ const hols=list('holidays').filter(h=>h.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
+ hols.forEach(h=>row('#lHol',h.title,nice(h.date)+(h.date===t?' (сегодня)':''),'🎉',admin&&['holidays',h.id]));
+ empty('#lHol','Праздничных дней пока не назначено');
+ const holiday=hols.some(h=>h.date===t);
+ staff.forEach(p=>{
+  const m=data.marks[t+'_'+p.id],o=data.off[t+'_'+p.id];
+  row('#lToday',full(p.id),m?'Пришёл в '+m.time:holiday?'Нерабочий день':o?'Выходной':'Ещё не отметился',m?'✅':holiday?'🎉':o?'🏠':'⏳');
+  row('#lStaff',full(p.id),p.phone,'',admin&&['staff',p.id]);
+ });
+ if(admin)list('staff').filter(p=>!p.ok).forEach(p=>{row('#lStaff',p.first+' '+p.last,'Ждёт одобрения: '+p.id,'',['staff',p.id]);
+  const b=document.createElement('button');b.textContent='Одобрить';b.onclick=()=>save('staff',p.id,{first:p.first,last:p.last,phone:p.phone,ok:true});$('#lStaff').lastChild.append(b)});
+ list('off').filter(o=>o.date>=t&&data.staff[o.emp]).sort((a,b)=>a.date.localeCompare(b.date)).forEach(o=>row('#lOff',full(o.emp),nice(o.date),'🏠',['off',o.id]));
+ const jobs={vac:'Пылесосит',mop:'Моет полы'},cl=list('clean').filter(c=>c.date===t&&data.staff[c.emp]);
+ cl.forEach(c=>row('#lClean',full(c.emp),jobs[c.task],c.task==='vac'?'🌀':'🧽',['clean',c.id]));
+ empty('#lClean','На уборку ещё никто не записался');
+ Object.entries(jobs).forEach(([k,n])=>row('#lNote',n,cl.filter(c=>c.task===k).map(c=>full(c.emp)).join(', ')||'Пока никто',k==='vac'?'🌀':'🧽'));
+ const offs=list('off').filter(o=>o.date>=t&&data.staff[o.emp]).sort((a,b)=>a.date.localeCompare(b.date));
+ offs.forEach(o=>row('#lNote','Выходной: '+full(o.emp),nice(o.date)+(o.date===t?' (сегодня)':''),'🏠'));
+ if(!offs.length)row('#lNote','Выходные','Никто не записал','🏠');
+ const mean=(a,k)=>a.reduce((n,x)=>n+x[k],0)/a.length;
+ staff.map(p=>{const r=list('rates').filter(x=>x.emp===p.id),days={};
+   r.forEach(x=>(days[x.date]=days[x.date]||[]).push(x));
+   return{p,r,days,pts:Math.round(Object.values(days).reduce((n,a)=>n+mean(a,'points'),0))}}).sort((a,b)=>b.pts-a.pts).forEach((x,i)=>{
+   const d=Object.keys(x.days).sort().pop(),a=x.days[d],avg=x.r.length?mean(x.r,'stars').toFixed(1):'—';
+   row('#lRating',(i+1)+'. '+full(x.p.id),'★ '+avg+(d?'. '+nice(d)+': ★ '+mean(a,'stars').toFixed(1)+' '+a.map(y=>y.emoji).sort().join('')+' +'+Math.round(mean(a,'points')):''),x.pts+' б.');
+ });
+ list('bosses').forEach(p=>row('#lBoss',p.first+' '+p.last,p.phone,'👑',admin&&['bosses',p.id]));
+ empty('#lToday','Добавьте себя в разделе «Сотрудники»');empty('#lStaff','Пока нет сотрудников');empty('#lOff','Выходных пока нет');empty('#lRating','Рейтинг появится после добавления сотрудников');empty('#lBoss','Хозяева ещё не добавлены');
+}
+async function save(c,id,v){
+ try{if(db)await db.doc(c+'/'+id).set(v);else{data[c][id]=v;render()}say('Сохранено ✓');return true}
+ catch(e){say('Не сохранилось. Проверьте интернет и права доступа.');return false}
+}
+async function remove(c,id){
+ try{if(db)await db.doc(c+'/'+id).delete();else{delete data[c][id];render()}say('Удалено')}
+ catch(e){say('Не удалось удалить: нет прав или связи.')}
+}
+function on(f,fn){$(f).onsubmit=async e=>{e.preventDefault();if(await fn(Object.fromEntries(new FormData(e.target)))&&(f==='#fStaff'||f==='#fBoss'))e.target.reset()}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+on('#fStaff',v=>save('staff',me,{...v,ok:data.staff[me]?.ok||false}));
+on('#fBoss',v=>save('bosses',uid(),v));
+on('#fMark',v=>{const k=today()+'_'+v.emp;if(data.marks[k]){say('Вы уже отметились сегодня');return}
+ return save('marks',k,{emp:v.emp,date:today(),time:new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})})});
+on('#fOff',v=>{if(v.date<today()){say('Выберите сегодняшнюю или будущую дату');return}return save('off',v.date+'_'+v.emp,v)});
+on('#fClean',v=>save('clean',today()+'_'+v.task+'_'+v.emp,{emp:v.emp,task:v.task,date:today()}));
+on('#fHol',v=>save('holidays',v.date,v));
+function ballot(k){let t;try{t=localStorage.getItem(k)}catch(e){}
+ if(!t){t=uid();try{localStorage.setItem(k,t)}catch(e){}}return k+'_'+t}
+on('#fRate',v=>save('rates',ballot(today()+'_'+v.emp),{emp:v.emp,date:today(),stars:+v.stars,emoji:v.emoji,points:+v.points}));
+function route(){const id=['today','staff','off','rating','bosses'].includes(location.hash.slice(1))?location.hash.slice(1):'today';
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+id))}
+addEventListener('hashchange',route);route();
+// ВСТАВЬТЕ СЮДА НАСТРОЙКИ ИЗ FIREBASE
+const firebaseConfig={apiKey:"AIzaSyAD48YfDn0yv-HvG-ecGXb5nDHwi5CReSA",authDomain:"kings-tools.firebaseapp.com",projectId:"kings-tools",appId:"1:285144211699:web:0408cedd8e2d9ebd891786"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+$('#fLogin').onsubmit=async e=>{e.preventDefault();const f=e.target,m=f.email.value.trim(),p=f.pass.value,k=e.submitter?.value;
+ try{if(k==='reset'){await auth.sendPasswordResetEmail(m);say('Письмо отправлено')}
+ else if(k==='up'){const c=await auth.createUserWithEmailAndPassword(m,p);await c.user.sendEmailVerification();await auth.signOut();say('Подтвердите email по ссылке из письма, потом войдите')}
+ else await auth.signInWithEmailAndPassword(m,p)}catch(x){say('Не получилось: проверьте email и пароль')}};
+$('#out').onclick=()=>auth.signOut().then(()=>location.reload());
+const fail=()=>say('Нет доступа или связи. Обновите страницу.');
+auth.onAuthStateChanged(async u=>{
+ $('#login').hidden=!!u;$('#app').hidden=!u;
+ if(!u){if($('#msg').textContent==='Загрузка…')say('');return}
+ if(!u.emailVerified){await auth.signOut();say('Сначала подтвердите email по ссылке из письма');return}
+ db=firebase.firestore();me=u.email.toLowerCase();
+ try{admin=(await db.doc('admins/'+me).get()).exists;
+  const own=await db.doc('staff/'+me).get();
+  document.body.classList.toggle('noadm',!admin);
+  if(!admin&&!own.data()?.ok){location.hash='staff';render();say(own.exists?'Ждите одобрения хозяина':'Заполните свои данные');
+   db.doc('staff/'+me).onSnapshot(d=>{if(d.data()?.ok)location.reload();else if(d.exists)say('Ждите одобрения хозяина')});return}
+  say('');Object.keys(data).forEach(c=>db.collection(c).onSnapshot(q=>{data[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));render()},fail));
+ }catch(x){fail()}
+});
+</script>
+</body>
+</html>
