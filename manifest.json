@@ -1,0 +1,1 @@
+{"name": "Kings Tools", "short_name": "Kings Tools", "start_url": "./", "display": "standalone", "background_color": "#171a1d", "theme_color": "#ffc400", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
