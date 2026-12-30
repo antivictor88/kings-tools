@@ -44,6 +44,7 @@ textarea{font:inherit;padding:11px;border-radius:6px;border:1px solid var(--line
 .thumb{width:64px;height:64px;object-fit:cover;border-radius:6px;cursor:pointer}
 #big{position:fixed;inset:0;z-index:20;background:#000e;display:grid;place-items:center}#big[hidden]{display:none}#big img{max-width:96%;max-height:92vh}
 label{display:grid;gap:4px;color:var(--mute);font-size:14px}
+.pics{display:flex;flex-wrap:wrap;gap:6px;width:100%}.pics img{width:72px;height:72px}.row .pics{flex:none}
 </style>
 </head>
 <body class="noadm">
@@ -94,7 +95,7 @@ label{display:grid;gap:4px;color:var(--mute);font-size:14px}
 <section id="tasks"><h2>Задачи</h2>
 <form id="fTask" class="adm"><select class="who" name="emp" required></select><input name="date" type="date" required aria-label="Дата"><input name="text" placeholder="Что сделать" required maxlength="200"><button>Дать задачу</button></form><div id="lTasks"></div></section>
 <section id="stock"><h2>Заканчивается товар</h2>
-<form id="fStock"><input name="firm" placeholder="Фирма" required maxlength="80"><input name="text" placeholder="Название и сколько заказать" required maxlength="200"><label>Фото (не обязательно)<input name="photo" type="file" accept="image/*"></label><button>Добавить в список</button></form><div id="lStock"></div></section>
+<form id="fStock"><input name="firm" placeholder="Фирма" required maxlength="80"><input name="text" placeholder="Название и сколько заказать" required maxlength="200"><label>Фото, до 5 штук (не обязательно)<input name="photo" type="file" accept="image/*" multiple></label><button>Добавить в список</button></form><div id="lStock"></div></section>
 <section id="report"><h2>Отчёт за месяц</h2><input id="month" type="month" aria-label="Месяц"><div id="lReport"></div></section>
 <section id="about"><h2>О магазине</h2>
 <div class="row"><div>📍 Вулканешты, ул. Кагульская 7<small>Телефон: <a href="tel:068107920">068107920</a></small></div></div>
@@ -104,7 +105,7 @@ label{display:grid;gap:4px;color:var(--mute);font-size:14px}
 <form id="fWar"><input name="item" placeholder="Наименование товара" required maxlength="120"><input name="firm" placeholder="Фирма" required maxlength="80">
 <input name="client" placeholder="Имя и фамилия клиента" required maxlength="100"><input name="phone" type="tel" placeholder="Телефон клиента" required maxlength="30">
 <label>Клиент принёс нам<input name="got" type="date" required></label><label>Отдали по гарантии (если уже отдали)<input name="sent" type="date"></label>
-<label>Кто принял<select name="who" id="taker" required></select></label><label>Фото<input name="photo" type="file" accept="image/*"></label><button>Принять по гарантии</button></form>
+<label>Кто принял<select name="who" id="taker" required></select></label><label>Фото, до 5 штук<input name="photo" type="file" accept="image/*" multiple></label><label id="wDropBox" hidden><span><input id="wDrop" type="checkbox" style="width:auto"> Удалить старые фото</span></label><button id="wBtn">Принять по гарантии</button><button id="wCancel" type="button" hidden>Отменить изменения</button></form>
 <div id="lWar"></div></section>
 </main>
 <div id="big" hidden><img alt="Фото"></div>
@@ -176,15 +177,17 @@ function render(){
  list('tasks').filter(x=>data.staff[x.emp]&&(!x.done||x.date>=t)).sort((a,b)=>a.done-b.done||a.date.localeCompare(b.date)).forEach(x=>{
   row('#lTasks',(x.done?'✅ ':'⬜ ')+x.text,full(x.emp)+', '+nice(x.date),'',admin&&['tasks',x.id]);
   if(!x.done&&(admin||x.emp===me))action('#lTasks','Готово',()=>save('tasks',x.id,{emp:x.emp,date:x.date,text:x.text,done:true}))});
- const pic=(box,src)=>{if(!src||!src.startsWith('data:image/'))return;const i=document.createElement('img');i.src=src;i.className='thumb';i.alt='Фото';i.onclick=()=>{$('#big img').src=src;$('#big').hidden=false};$(box).lastChild.prepend(i)};
- list('stock').sort((a,b)=>b.date.localeCompare(a.date)).forEach(x=>{row('#lStock',(x.firm?x.firm+': ':'')+x.text,(data.staff[x.emp]?full(x.emp):'Хозяин')+', '+nice(x.date),'',(admin||x.emp===me)&&['stock',x.id]);pic('#lStock',x.photo)});
+ const pics=(box,x)=>{const all=(x.photos||(x.photo?[x.photo]:[])).filter(u=>u.startsWith('data:image/'));if(!all.length)return;const g=document.createElement('div');g.className='pics';
+  all.forEach(u=>{const i=document.createElement('img');i.src=u;i.className='thumb';i.alt='Фото';i.onclick=()=>{$('#big img').src=u;$('#big').hidden=false};g.append(i)});$(box).lastChild.append(g)};
+ list('stock').sort((a,b)=>b.date.localeCompare(a.date)).forEach(x=>{row('#lStock',(x.firm?x.firm+': ':'')+x.text,(data.staff[x.emp]?full(x.emp):'Хозяин')+', '+nice(x.date),'',(admin||x.emp===me)&&['stock',x.id]);pics('#lStock',x)});
  const sel=$('#taker'),old=sel.value,names=[...new Set([...staff.map(p=>full(p.id)),...list('bosses').map(p=>p.first+' '+p.last)])];
  sel.replaceChildren(new Option('Выберите, кто принял',''),...names.map(n=>new Option(n,n)));sel.value=names.includes(old)?old:'';
  list('warranty').sort((a,b)=>!!a.done-!!b.done||b.got.localeCompare(a.got)).forEach(x=>{
   row('#lWar',(x.done?'✅ ':'🛠️ ')+x.firm+': '+x.item,x.client+', '+x.phone+'. Принёс: '+nice(x.got)+'. Отдали по гарантии: '+(x.sent?nice(x.sent):'ещё нет')+'. Принял: '+x.who+(x.done?'. Выдан клиенту: '+nice(x.done):''),'',admin&&['warranty',x.id]);
-  pic('#lWar',x.photo);
+  pics('#lWar',x);
   const {id,...d}=x;
   const call=document.createElement('a');call.textContent='📞';call.href='tel:+'+phone(x.phone);$('#lWar').lastChild.append(call);
+  action('#lWar','✏️ Редактировать',()=>editWar(id,x));
   if(!x.sent&&!x.done)action('#lWar','Отдали сегодня',()=>save('warranty',id,{...d,sent:today()}));
   if(!x.done)action('#lWar','Выдан клиенту',()=>save('warranty',id,{...d,done:today()}))});
  empty('#lWar','Товаров по гарантии нет');
@@ -223,11 +226,25 @@ on('#fMark',v=>{const k=today()+'_'+v.emp;if(data.marks[k]){say('Вы уже о�
 on('#fOff',v=>{if(v.date<today()){say('Выберите сегодняшнюю или будущую дату');return}return save('off',v.date+'_'+v.emp,v)});
 on('#fClean',v=>save('clean',today()+'_'+v.task+'_'+v.emp,{emp:v.emp,task:v.task,date:today()}));
 on('#fTask',v=>save('tasks',uid(),{...v,done:false}));
-async function shrink(f){if(!f||!f.size)return '';const i=await createImageBitmap(f),k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');
- c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.6)}
-async function withPhoto(c,v){say('Сохраняю…');try{v.photo=await shrink(v.photo)}catch(e){say('Это фото не открылось, выберите другое');return false}return save(c,uid(),v)}
-on('#fStock',v=>withPhoto('stock',{firm:v.firm,text:v.text,photo:v.photo,emp:me,date:today()}));
-on('#fWar',v=>withPhoto('warranty',{...v,done:''}));
+async function shrink(f){if(!f||!f.size)return '';const i=await createImageBitmap(f),k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');
+ c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.55)}
+let editId=null;
+const oldPhotos=x=>x?(x.photos||(x.photo?[x.photo]:[])):[];
+function editWar(id,x){const f=$('#fWar');editId=id;['item','firm','client','phone','got','sent','who'].forEach(k=>f.elements[k].value=x[k]||'');f.elements.photo.value='';
+ $('#wDrop').checked=false;$('#wDropBox').hidden=!oldPhotos(x).length;$('#wCancel').hidden=false;$('#wBtn').textContent='Сохранить изменения';f.scrollIntoView();say('Измените нужное и нажмите «Сохранить изменения»')}
+function stopEdit(){editId=null;$('#fWar').reset();$('#wDropBox').hidden=true;$('#wCancel').hidden=true;$('#wBtn').textContent='Принять по гарантии'}
+$('#wCancel').onclick=()=>{stopEdit();say('')};
+function photoForm(sel,build){$(sel).onsubmit=async e=>{e.preventDefault();const f=e.target,b=e.submitter,fd=new FormData(f),v=Object.fromEntries(fd),id=sel==='#fWar'?editId:null;
+ const files=fd.getAll('photo').filter(x=>x.size),keep=id&&!$('#wDrop').checked?oldPhotos(data.warranty[id]):[];
+ if(keep.length+files.length>5){say('Не больше 5 фото на одну запись');return}
+ b.disabled=true;say('Сохраняю…');
+ try{const photos=[...keep];for(const x of files)photos.push(await shrink(x));
+  if(photos.join('').length>950000){say('Фото слишком большие, добавьте меньше');return}
+  delete v.photo;const [c,d]=build(v,id);
+  if(await save(c,id||uid(),{...d,photos})){if(id)stopEdit();else f.reset()}
+ }catch(x){say('Одно из фото не открылось, выберите другое')}finally{b.disabled=false}}}
+photoForm('#fStock',v=>['stock',{firm:v.firm,text:v.text,emp:me,date:today()}]);
+photoForm('#fWar',(v,id)=>{const {id:_,photo,photos,...old}=(id&&data.warranty[id])||{done:''};return ['warranty',{...old,...v}]});
 $('#big').onclick=()=>$('#big').hidden=true;
 $('#month').value=today().slice(0,7);$('#month').onchange=render;
 on('#fNews',v=>save('news',uid(),{text:v.text,date:today()}));
